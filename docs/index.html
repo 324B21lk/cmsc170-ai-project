@@ -24,6 +24,8 @@
         <a href="#problem" class="nav-link">Problem</a>
         <a href="#dataset" class="nav-link">Dataset</a>
         <a href="#methods" class="nav-link">Methods</a>
+        <a href="#discussion" class="nav-link">Discussion</a>
+        <a href="#conclusion" class="nav-link">Conclusion</a>
       </nav>
       <span class="header-note">INTRODUCTION TO ARTIFICIAL INTELLIGENCE</span>
     </div>
@@ -215,6 +217,231 @@ f_score = tentative_g + h_score</code></pre><p>The priority queue considers both
           </div>
         </article>
         <div class="methods-closing reveal"><span class="tiny-heading">WHAT STAYS CONSTANT</span><p>Every implementation searches the <em>same walkable terrain</em>, follows the same four-directional movement rules, uses unit movement cost, and works with the same start–goal scenarios. Only the search strategy differs.</p></div>
+      </div>
+    </section>
+    <section class="section methods-section" id="discussion" aria-labelledby="discussion-heading">
+      <div class="container">
+
+        <div class="methods-intro reveal">
+          <div>
+            <span class="section-label">
+              <span class="label-stroke"></span> DISCUSSION
+            </span>
+            <h2 id="discussion-heading">
+              Understanding<br><em>the results.</em>
+            </h2>
+          </div>
+          <p>
+            The results show how different search strategies affect
+            path length, nodes explored, and execution time across
+            the selected benchmark maps.
+          </p>
+        </div>
+
+        <article class="method-entry reveal">
+          <div class="method-titleblock">
+            <span class="method-type">ALGORITHM PERFORMANCE</span>
+            <h3>Comparing the <em>three methods.</em></h3>
+          </div>
+
+          <div class="method-body">
+            <p>
+              All three algorithms achieved a 100% success rate across
+              the 330 scenarios. However, differences were observed in
+              the length of the paths generated, the number of nodes
+              explored, and the execution time.
+            </p>
+
+            <p>
+              <strong>Breadth-First Search (BFS)</strong> consistently
+              found the shortest paths, with an average path length
+              of 137.28 steps. However, it explored an average of
+              10,225.35 nodes, the highest among the three algorithms.
+              This is because BFS explores neighboring cells level by
+              level without considering their distance from the goal.
+            </p>
+
+            <p>
+              <strong>Depth-First Search (DFS)</strong> successfully
+              found valid paths but recorded an average path length
+              of 3,366.48 steps. Although it explored fewer nodes
+              than BFS on average, its paths were considerably longer.
+              This is due to its search strategy of following one
+              branch deeply before exploring other possible routes.
+            </p>
+
+            <p>
+              <strong>A* Search</strong> achieved the best overall
+              performance, with an average path length of 137.28
+              steps, 3,622.93 nodes explored, and an average execution
+              time of 20.74 milliseconds. Its use of Manhattan distance
+              helped guide the search toward the goal while maintaining
+              the shortest path under the implemented movement rules.
+            </p>
+          </div>
+        </article>
+
+        <article class="method-entry reveal">
+          <div class="method-titleblock">
+            <span class="method-type">MAP CHARACTERISTICS</span>
+            <h3>Size and <em>complexity.</em></h3>
+          </div>
+
+          <div class="method-body">
+            <p>
+              The performance of the algorithms also varied across
+              the three benchmark maps. All algorithms explored fewer
+              nodes and required less execution time on arena.map
+              compared to arena2.map and brc000d.map.
+            </p>
+
+            <p>
+              Larger maps provide more possible routes to explore,
+              while the arrangement of obstacles can affect the
+              difficulty of reaching the goal. Despite these
+              differences, A* recorded the lowest average execution
+              time across all three maps.
+            </p>
+          </div>
+        </article>
+
+        <article class="method-entry reveal">
+          <div class="method-titleblock">
+            <span class="method-type">STUDY LIMITATIONS</span>
+            <h3>Scope of <em>the experiment.</em></h3>
+          </div>
+
+          <div class="method-body">
+            <p>
+              The experiment was limited to three maps from the
+              Dragon Age: Origins benchmark dataset. Therefore,
+              the results may not represent the performance of
+              the algorithms in other types of environments.
+            </p>
+
+            <p>
+              The implementations were also limited to four-directional
+              movement with a uniform movement cost. Other pathfinding
+              problems may involve diagonal movement, different terrain
+              costs, and changing obstacles.
+            </p>
+
+            <p>
+              Execution time may also vary depending on hardware,
+              system activity, and the programming environment.
+              Although repeated trials were conducted, additional
+              trials could improve the reliability of the timing
+              measurements.
+            </p>
+          </div>
+        </article>
+
+        <article class="method-entry reveal">
+          <div class="method-titleblock">
+            <span class="method-type">FUTURE IMPROVEMENTS</span>
+            <h3>Beyond <em>the current experiment.</em></h3>
+          </div>
+
+          <div class="method-body">
+            <p>
+              Future experiments could include more benchmark maps
+              with different sizes, obstacle densities, and layouts
+              to further evaluate the performance of the algorithms.
+            </p>
+
+            <p>
+              Diagonal movement and varying terrain costs could also
+              be considered to represent more complex pathfinding
+              problems. Different heuristic functions could be tested
+              to determine how they affect the performance of A*.
+            </p>
+
+            <p>
+              Additional timing trials and memory usage measurements
+              could provide a more comprehensive comparison of the
+              computational efficiency of each algorithm.
+            </p>
+          </div>
+        </article>
+
+        <div class="methods-closing reveal">
+          <span class="tiny-heading">KEY FINDING</span>
+          <p>
+            A* explored approximately <em>64.6% fewer nodes</em>
+            than BFS while achieving the same average shortest
+            path length.
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="section methods-section" id="conclusion" aria-labelledby="conclusion-heading">
+      <div class="container">
+
+        <div class="methods-intro reveal">
+          <div>
+            <span class="section-label">
+              <span class="label-stroke"></span> CONCLUSION
+            </span>
+            <h2 id="conclusion-heading">
+              Finding the<br><em>better path.</em>
+            </h2>
+          </div>
+          <p>
+            The choice of search strategy plays an important role
+            in determining the efficiency of grid-based pathfinding.
+          </p>
+        </div>
+
+        <article class="method-entry reveal">
+          <div class="method-titleblock">
+            <span class="method-type">FINAL TAKEAWAYS</span>
+            <h3>What the <em>experiment revealed.</em></h3>
+          </div>
+
+          <div class="method-body">
+            <p>
+              This project compared Breadth-First Search (BFS),
+              Depth-First Search (DFS), and A* Search using
+              330 scenarios from three Dragon Age: Origins benchmark
+              maps. The algorithms were evaluated based on their
+              success rate, path length, number of nodes explored,
+              and execution time.
+            </p>
+
+            <p>
+              The results showed that all three algorithms successfully
+              found valid paths in every scenario. BFS consistently
+              found the shortest paths but required more node
+              exploration. Meanwhile, DFS successfully reached the
+              goal but generally produced longer paths due to its
+              depth-first search strategy.
+            </p>
+
+            <p>
+              A* demonstrated the best overall performance by finding
+              the shortest paths while exploring fewer nodes and
+              requiring less execution time on average.
+            </p>
+
+            <p>
+              Overall, the findings demonstrate the advantage of using
+              heuristic information in grid-based pathfinding. Among
+              the three algorithms tested, A* was the most suitable
+              for the given scenarios when both path quality and
+              computational efficiency were considered.
+            </p>
+          </div>
+        </article>
+
+        <div class="methods-closing reveal">
+          <span class="tiny-heading">FINAL CONCLUSION</span>
+          <p>
+            A* provides the best balance between
+            <em>path optimality and search efficiency</em>
+            under the conditions of the experiment.
+          </p>
+        </div>
+
       </div>
     </section>
   </main>
