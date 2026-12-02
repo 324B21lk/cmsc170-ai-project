@@ -24,6 +24,8 @@
         <a href="#problem" class="nav-link">Problem</a>
         <a href="#dataset" class="nav-link">Dataset</a>
         <a href="#methods" class="nav-link">Methods</a>
+        <a href="#setup" class="nav-link">Setup</a>
+        <a href="#results" class="nav-link">Results</a>
         <a href="#discussion" class="nav-link">Discussion</a>
         <a href="#conclusion" class="nav-link">Conclusion</a>
       </nav>
@@ -217,6 +219,139 @@ f_score = tentative_g + h_score</code></pre><p>The priority queue considers both
           </div>
         </article>
         <div class="methods-closing reveal"><span class="tiny-heading">WHAT STAYS CONSTANT</span><p>Every implementation searches the <em>same walkable terrain</em>, follows the same four-directional movement rules, uses unit movement cost, and works with the same start–goal scenarios. Only the search strategy differs.</p></div>
+      </div>
+    </section>
+    <section class="section setup-section" id="setup" aria-labelledby="setup-heading">
+      <div class="container">
+        <div class="section-intro reveal">
+          <span class="section-label"><span class="label-stroke"></span> EXPERIMENTAL SETUP</span>
+          <h2 id="setup-heading">Same scenarios.<br><em>Same measurements.</em></h2>
+          <p>BFS, DFS, and A* were run on all 330 scenarios from the three maps. Search methods are not trained, so the data split is used to check that the results also hold on scenarios that were not used while the code was being developed.</p>
+        </div>
+
+        <div class="setup-grid">
+          <article class="setup-card reveal">
+            <span class="tiny-heading">DATA SPLIT</span>
+            <h4>70% development, 30% test</h4>
+            <p>Each map's scenarios were shuffled with seed <code>170</code> and divided separately, so every map appears in both splits. This gives 231 development scenarios and 99 test scenarios.</p>
+          </article>
+          <article class="setup-card reveal">
+            <span class="tiny-heading">METRICS</span>
+            <h4>Four measurements per scenario</h4>
+            <p><strong>Success rate</strong>, <strong>path length</strong> (number of moves), <strong>nodes explored</strong> (cells taken out of the queue, stack, or priority queue), and <strong>execution time</strong>, averaged over 3 runs of the same search.</p>
+          </article>
+          <article class="setup-card reveal">
+            <span class="tiny-heading">RESULT CHECKS</span>
+            <h4>Every path was verified</h4>
+            <p>Each returned path must start at the start cell, end at the goal, avoid blocked cells, and use only one-step moves. The three runs of a search must also give the same path length and node count.</p>
+          </article>
+        </div>
+
+        <p class="table-scroll-note">Swipe horizontally to view the complete table.</p>
+        <div class="table-wrap reveal">
+          <table>
+            <caption>Development and test scenarios for each map</caption>
+            <thead><tr><th scope="col">Map file</th><th scope="col">Selected scenarios</th><th scope="col">Development</th><th scope="col">Test</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>arena.map</code></th><td>130</td><td>91</td><td>39</td></tr>
+              <tr><th scope="row"><code>arena2.map</code></th><td>100</td><td>70</td><td>30</td></tr>
+              <tr><th scope="row"><code>brc000d.map</code></th><td>100</td><td>70</td><td>30</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row">Total</th><td>330</td><td>231</td><td>99</td></tr></tfoot>
+          </table>
+        </div>
+
+        <div class="table-wrap reveal setup-table-gap">
+          <table>
+            <caption>Settings used by each method</caption>
+            <thead><tr><th scope="col">Method</th><th scope="col">Order of neighbors</th><th scope="col">Heuristic</th><th scope="col">Tie-breaking</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">BFS</th><td>Right, left, down, up</td><td>None</td><td>First in, first out</td></tr>
+              <tr><th scope="row">DFS</th><td>Tries up, down, left, right</td><td>None</td><td>Last in, first out</td></tr>
+              <tr><th scope="row">A*</th><td>Right, left, down, up</td><td>Manhattan distance</td><td>Earlier entry first</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <aside class="reference-note reveal"><span>ABOUT THE SETTINGS</span><p>BFS and DFS have no values to tune. A* only needs a heuristic, and Manhattan distance never overestimates the true cost under four-directional movement. DFS's neighbor order changes the path it returns, so it is listed here for reproducibility.</p></aside>
+      </div>
+    </section>
+
+    <section class="section results-section" id="results" aria-labelledby="results-heading">
+      <div class="container">
+        <div class="section-intro reveal">
+          <span class="section-label"><span class="label-stroke"></span> RESULTS</span>
+          <h2 id="results-heading">Same paths.<br><em>Far fewer nodes.</em></h2>
+          <p>All three methods found a path in every one of the 330 scenarios, so success rate does not separate them. The differences appear in path length, nodes explored, and time.</p>
+        </div>
+
+        <p class="table-scroll-note">Swipe horizontally to view the complete table.</p>
+        <div class="table-wrap reveal">
+          <table>
+            <caption>Average results over all 330 scenarios</caption>
+            <thead><tr><th scope="col">Method</th><th scope="col">Success rate</th><th scope="col">Avg. path length</th><th scope="col">Avg. nodes explored</th><th scope="col">Avg. time (ms)</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">BFS</th><td>100%</td><td>137.3</td><td>10,225</td><td>29.2</td></tr>
+              <tr><th scope="row">DFS</th><td>100%</td><td>3,366.5</td><td>8,307</td><td>25.5</td></tr>
+              <tr><th scope="row">A*</th><td>100%</td><td>137.3</td><td>3,623</td><td>20.7</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="result-highlights">
+          <article class="highlight-card reveal"><strong>65%</strong><span>fewer nodes explored by A* than BFS</span></article>
+          <article class="highlight-card reveal"><strong>29%</strong><span>less time for A* than BFS</span></article>
+          <article class="highlight-card reveal"><strong>24.5×</strong><span>longer paths from DFS than from BFS or A*</span></article>
+        </div>
+
+        <div class="chart-card reveal">
+          <div class="chart-head">
+            <span class="tiny-heading">NODES EXPLORED</span>
+            <h3>Average nodes explored on each map</h3>
+            <p>Bars are drawn relative to BFS on the same map, so the shortest bar explored the fewest nodes.</p>
+          </div>
+          <div class="bar-chart" role="img" aria-label="Average nodes explored. On arena.map, BFS 1,053, DFS 1,012, A* 317. On arena2.map, BFS 15,304, DFS 12,633, A* 5,360. On brc000d.map, BFS 17,070, DFS 13,464, A* 6,183.">
+            <div class="bar-group">
+              <h4>arena.map</h4>
+              <div class="bar-row"><span class="bar-name">BFS</span><span class="bar-track"><i class="bar bar-bfs" style="width:100%"></i></span><span class="bar-value">1,053</span></div>
+              <div class="bar-row"><span class="bar-name">DFS</span><span class="bar-track"><i class="bar bar-dfs" style="width:96.1%"></i></span><span class="bar-value">1,012</span></div>
+              <div class="bar-row"><span class="bar-name">A*</span><span class="bar-track"><i class="bar bar-astar" style="width:30.1%"></i></span><span class="bar-value">317</span></div>
+            </div>
+            <div class="bar-group">
+              <h4>arena2.map</h4>
+              <div class="bar-row"><span class="bar-name">BFS</span><span class="bar-track"><i class="bar bar-bfs" style="width:100%"></i></span><span class="bar-value">15,304</span></div>
+              <div class="bar-row"><span class="bar-name">DFS</span><span class="bar-track"><i class="bar bar-dfs" style="width:82.5%"></i></span><span class="bar-value">12,633</span></div>
+              <div class="bar-row"><span class="bar-name">A*</span><span class="bar-track"><i class="bar bar-astar" style="width:35%"></i></span><span class="bar-value">5,360</span></div>
+            </div>
+            <div class="bar-group">
+              <h4>brc000d.map</h4>
+              <div class="bar-row"><span class="bar-name">BFS</span><span class="bar-track"><i class="bar bar-bfs" style="width:100%"></i></span><span class="bar-value">17,070</span></div>
+              <div class="bar-row"><span class="bar-name">DFS</span><span class="bar-track"><i class="bar bar-dfs" style="width:78.9%"></i></span><span class="bar-value">13,464</span></div>
+              <div class="bar-row"><span class="bar-name">A*</span><span class="bar-track"><i class="bar bar-astar" style="width:36.2%"></i></span><span class="bar-value">6,183</span></div>
+            </div>
+          </div>
+        </div>
+
+        <p class="table-scroll-note">Swipe horizontally to view the complete table.</p>
+        <div class="table-wrap reveal">
+          <table>
+            <caption>Average results on each map</caption>
+            <thead><tr><th scope="col">Map</th><th scope="col">Method</th><th scope="col">Avg. path length</th><th scope="col">Avg. nodes explored</th><th scope="col">Avg. time (ms)</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" rowspan="3"><code>arena.map</code></th><td>BFS</td><td>32.4</td><td>1,053</td><td>2.7</td></tr>
+              <tr><td>DFS</td><td>533.1</td><td>1,012</td><td>2.9</td></tr>
+              <tr><td>A*</td><td>32.4</td><td>317</td><td>1.6</td></tr>
+              <tr><th scope="row" rowspan="3"><code>arena2.map</code></th><td>BFS</td><td>208.5</td><td>15,304</td><td>42.2</td></tr>
+              <tr><td>DFS</td><td>5,820.1</td><td>12,633</td><td>39.1</td></tr>
+              <tr><td>A*</td><td>208.5</td><td>5,360</td><td>31.0</td></tr>
+              <tr><th scope="row" rowspan="3"><code>brc000d.map</code></th><td>BFS</td><td>202.5</td><td>17,070</td><td>50.5</td></tr>
+              <tr><td>DFS</td><td>4,596.3</td><td>13,464</td><td>41.3</td></tr>
+              <tr><td>A*</td><td>202.5</td><td>6,183</td><td>35.4</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <aside class="reference-note reveal"><span>DEVELOPMENT VS. TEST</span><p>The 99 test scenarios show the same pattern as the full set. BFS and A* averaged 132.6 moves, while DFS averaged 3,309. A* explored 3,528 nodes on average, compared with 9,317 for BFS and 8,275 for DFS.</p></aside>
       </div>
     </section>
     <section class="section methods-section" id="discussion" aria-labelledby="discussion-heading">
