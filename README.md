@@ -1,134 +1,160 @@
-# CMSC 170 - AI Project
+# CMSC 170 — AI Project
+
+## Comparative Analysis of BFS, DFS, and A* for Grid-Based Pathfinding
+
+**Group AOA | Moving AI Pathfinding Benchmarks | Dragon Age: Origins**
+
+We implemented and evaluated Breadth-First Search (BFS), Depth-First Search (DFS), and A* on 330 pathfinding scenarios from three benchmark maps. Our study compares the quality of the resulting paths and the computational effort required to find them under the same movement rules.
+
+[Project Website Source](docs/index.html) · [Experimental Results](results/summary.csv) · [Task Log](milestones/task_log.md) · [Milestone Reports](milestones/Milestone_1-4_AOA.pdf)
 
 ## Table of Contents
 
 1. [Project Overview](#project-overview)
 2. [Group Members](#group-members)
-3. [Chosen Dataset](#chosen-dataset)
-4. [Proposed Methods](#proposed-methods)
-5. [Evaluation Plan](#evaluation-plan)
-6. [Project Structure](#project-structure)
+3. [Dataset](#dataset)
+4. [Implemented Methods](#implemented-methods)
+5. [Evaluation Methodology](#evaluation-methodology)
+6. [Repository Structure](#repository-structure)
 7. [Setup and Running](#setup-and-running)
-8. [Integration and Handoffs](#integration-and-handoffs)
-9. [Collaboration Guidelines](#collaboration-guidelines)
-10. [Testing](#testing)
-11. [Results](#results)
-12. [References](#references)
-
----
+8. [Testing](#testing)
+9. [Experimental Results](#experimental-results)
+10. [Conclusion and Limitations](#conclusion-and-limitations)
+11. [Member Contributions and Documentation](#member-contributions-and-documentation)
+12. [Collaboration Guidelines](#collaboration-guidelines)
 
 ## Project Overview
 
-This project compares three search algorithms for **2D grid-based pathfinding** using the Moving AI Pathfinding Benchmarks.
+### Problem Statement
 
-The goal is to find a valid path from a starting position to a goal position while avoiding obstacles. The algorithms will be compared based on execution time, nodes explored, path length, and success rate.
+Given a two-dimensional grid containing walkable and blocked cells, the task is to find a valid route from a starting position to a goal position while avoiding obstacles. Each horizontal or vertical move costs one unit, and diagonal movement is not allowed.
+
+### Motivation
+
+Efficient pathfinding is important in video games, autonomous robot navigation, and route planning systems. Agents must reach their destinations while balancing route length and the computational effort needed to determine a route.
+
+We compare BFS, DFS, and A* to examine how different search strategies affect path length, nodes explored, execution time, and success rate.
 
 ## Group Members
 
 **Group Name:** AOA
 
-- Alde, Mark Kennard
-- Omamalin, Dexter
-- Austria, Lakeisha Mae
+| Member | Assigned Search Algorithm |
+| --- | --- |
+| Alde, Mark Kennard | A* |
+| Omamalin, Dexter | BFS |
+| Austria, Lakeisha Mae | DFS |
 
-## Chosen Dataset
+## Dataset
 
-**Dataset:** Moving AI Pathfinding Benchmarks - Dragon Age: Origins (2D)
+**Dataset:** Moving AI Pathfinding Benchmarks — Dragon Age: Origins (DAO), 2D grid maps
 
-**Source:** [Moving AI - 2D Pathfinding Benchmarks](https://www.movingai.com/benchmarks/grids.html)
+**Source:** [Moving AI — 2D Pathfinding Benchmarks](https://www.movingai.com/benchmarks/grids.html)
 
-The group selected the Dragon Age: Origins (DAO) collection. Three maps will be used for the pathfinding experiments.
+We selected three maps with different dimensions and obstacle layouts. The original maps and their corresponding scenario files are included in the [`dataset/`](dataset/) directory, so no additional dataset download is required.
 
-### Selected Maps and Scenario Files
+### Selected Maps and Scenarios
 
-| Map File      | Scenario File      | Planned Scenarios |
-| ------------- | ------------------ | ----------------: |
-| `arena.map`   | `arena.map.scen`   |               130 |
-| `arena2.map`  | `arena2.map.scen`  |               100 |
-| `brc000d.map` | `brc000d.map.scen` |               100 |
-| **Total**     |                    |           **330** |
+| Map | Dimensions (W × H) | Available Valid Scenarios | Selected Scenarios |
+| --- | ---: | ---: | ---: |
+| `arena.map` | 49 × 49 | 130 | 130 |
+| `arena2.map` | 281 × 209 | 910 | 100 |
+| `brc000d.map` | 257 × 261 | 850 | 100 |
+| **Total** | **3 maps** | **1,890** | **330** |
 
-The scenario counts for the additional maps are target selection sizes and will be verified during dataset preparation.
+| Arena | Arena 2 | BRC000D |
+| :---: | :---: | :---: |
+| ![Arena map](docs/images/arena.png) | ![Arena 2 map](docs/images/arena2.png) | ![BRC000D map](docs/images/brc000d.png) |
 
-### Dataset Information
+The `.map` files describe the grid terrain, while the `.map.scen` files provide start–goal coordinates, map dimensions, difficulty buckets, and benchmark reference path lengths.
 
-| Description             | Details               |
-| ----------------------- | --------------------- |
-| Dataset Collection      | Dragon Age: Origins   |
-| Map Type                | Octile                |
-| Current Map             | 49 × 49 (`arena.map`) |
-| Current Scenarios       | 130                   |
-| Target Scenarios        | Approximately 330     |
-| Number of Selected Maps | 3                     |
+If the dataset files need to be restored, visit the [official benchmark page](https://www.movingai.com/benchmarks/grids.html), download the Dragon Age: Origins maps and scenario archives, and extract the three selected maps and their matching `.map.scen` files into `dataset/` using the filenames shown in the repository structure below.
 
 ### Data Preparation
 
-The `dataset_loader.py` file handles map loading and scenario preprocessing.
+[`dataset_loader.py`](dataset_loader.py) performs the following steps:
 
-It will be updated to:
+1. Loads the original maps and converts their terrain into two-dimensional grids.
+2. Identifies passable cells (`.` and `G`) and treats other terrain as blocked for our search algorithms.
+3. Parses scenario files and converts benchmark coordinates from `(x, y)` into `(row, column)`.
+4. Validates map dimensions, start and goal coordinates, and terrain passability.
+5. Removes duplicate scenarios and selects the required number of valid scenarios across difficulty buckets using random seed `170`.
 
-- Read multiple `.map` files and their corresponding `.scen` files.
-- Convert maps into two-dimensional grid representations.
-- Identify walkable and blocked cells.
-- Extract starting and goal coordinates.
-- Validate coordinates against the corresponding map.
-- Count valid scenarios and remove duplicates.
+The original maps use octile movement rules. Since our algorithms allow only four-directional movement, we calculate path lengths directly from the returned paths rather than treating the benchmark's reference distances as four-directional optimal lengths.
 
-The final dataset will contain approximately 300–400 valid pathfinding scenarios from the three selected maps.
+## Implemented Methods
 
-## Proposed Methods
+All three algorithms were implemented from scratch using the Python standard library.
 
-The group will implement and compare three search algorithms from scratch.
+| Algorithm | Implementation | Search Strategy | Shortest Path Guaranteed? |
+| --- | --- | --- | --- |
+| Breadth-First Search (BFS) | [`bfs.py`](bfs.py) | FIFO queue; explores level by level | Yes, with unit movement costs |
+| Depth-First Search (DFS) | [`dfs.py`](dfs.py) | LIFO stack; explores deeply before backtracking | No |
+| A* Search | [`astar.py`](astar.py) | Priority queue; guided by path cost and heuristic | Yes, under our movement and heuristic assumptions |
 
-### 1. Breadth-First Search (BFS)
+### Breadth-First Search (BFS)
 
-Uses a queue to explore neighboring cells level by level. It finds the shortest path when all movements have equal costs.
+BFS explores cells in increasing distance from the start. Its queue and visited set prevent repeated exploration, and parent tracking reconstructs the shortest path when the goal is reached.
 
-### 2. Depth-First Search (DFS)
+### Depth-First Search (DFS)
 
-Uses a stack to explore one path as deeply as possible before backtracking. It can find a valid path but does not guarantee the shortest path.
+DFS uses a stack to explore one branch before backtracking. It tracks visited cells and reconstructs a valid path through parent references, but the path found may be substantially longer than the shortest possible route.
 
-### 3. A\* Search
+### A* Search
 
-Uses the actual cost of reaching a cell and an estimated distance to the goal to guide its search. Manhattan distance will be used as the heuristic for four-directional movement.
+A* prioritizes cells using `f(n) = g(n) + h(n)`, where `g(n)` is the actual cost from the start and `h(n)` estimates the remaining distance to the goal.
 
-## Evaluation Plan
+We use Manhattan distance:
 
-All algorithms will use the same maps, scenarios, and movement rules to ensure a fair comparison.
+```text
+h(n) = |row(n) - row(goal)| + |col(n) - col(goal)|
+```
 
-| Metric         | Description                                                    |
-| -------------- | -------------------------------------------------------------- |
-| Execution Time | Time required to find a path or determine that no path exists. |
-| Nodes Explored | Number of nodes expanded during the search.                    |
-| Path Length    | Number of movement steps in the resulting path.                |
-| Success Rate   | Percentage of scenarios where a valid path is found.           |
+This heuristic is admissible and consistent for four-directional movement with unit costs.
+
+## Evaluation Methodology
 
 ### Movement Rules
 
-All algorithms will follow four-directional movement:
+All algorithms use the same grid representation, start and goal positions, and movement constraints:
 
-- Up
-- Down
-- Left
-- Right
+- Movement is limited to up, down, left, and right.
+- Each movement costs one unit.
+- Diagonal movement and traversal through blocked cells are prohibited.
+- Path length equals the number of moves, calculated as `len(path) - 1`.
 
-Each movement has a cost of 1. Diagonal movement is not allowed, and blocked cells cannot be traversed.
+### Scenario Selection and Split
 
-A\* will use Manhattan distance as its heuristic.
+We use random seed `170` for reproducible scenario selection and splitting. The selected scenarios from each map are shuffled and divided into 70% development and 30% test sets. These are evaluation partitions, not training data; the algorithms do not learn parameters from either set.
 
-**Note:** The original Moving AI scenarios use octile movement and may contain diagonal-based optimal path lengths. The group will calculate path lengths using its own four-directional movement rules.
+| Map | Selected | Development | Test |
+| --- | ---: | ---: | ---: |
+| `arena.map` | 130 | 91 | 39 |
+| `arena2.map` | 100 | 70 | 30 |
+| `brc000d.map` | 100 | 70 | 30 |
+| **Total** | **330** | **231** | **99** |
 
-### Scenario Testing
+### Evaluation Metrics
 
-The group will use the same development and test scenarios for all algorithms. The splitting method and random seed will be documented to ensure reproducibility.
+| Metric | Description |
+| --- | --- |
+| Success Rate | Percentage of scenarios for which a valid path is found. |
+| Path Length | Number of moves in a successful path. |
+| Nodes Explored | Number of cells processed during the search, including the goal when reached. |
+| Execution Time | Elapsed time for an algorithm call, measured using `time.perf_counter()`. |
 
-## Project Structure
+### Experimental Procedure
 
-### Planned Repository Structure
+[`evaluation.py`](evaluation.py) runs all three algorithms on the same 330 scenarios, with three timing trials per algorithm–scenario pair. It validates the returned paths and checks that success, path length, and explored-node counts are consistent between trials.
+
+The mean execution time across the three trials is stored for each pair. Path validation is performed outside the timed interval. Dataset loading and CSV writing are also excluded from that interval.
+
+This produces 990 algorithm–scenario records from 2,970 individual search runs. Summary statistics are calculated by algorithm, map, and scenario split. Average path length includes successful searches only; average nodes explored and execution time include all evaluated searches.
+
+## Repository Structure
 
 ```text
 cmsc170-ai-project/
-│
 ├── dataset/
 │   ├── arena.map
 │   ├── arena.map.scen
@@ -136,37 +162,34 @@ cmsc170-ai-project/
 │   ├── arena2.map.scen
 │   ├── brc000d.map
 │   └── brc000d.map.scen
-│
-├── dataset_loader.py
-├── bfs.py
-├── dfs.py
-├── astar.py
-├── metrics.py
-├── experiment.py
-│
-├── tests/
-│   ├── test_dataset_loader.py
-│   ├── test_bfs.py
-│   ├── test_dfs.py
-│   ├── test_astar.py
-│   └── test_metrics.py
-│
+├── docs/
+│   ├── images/
+│   │   ├── arena.png
+│   │   ├── arena2.png
+│   │   └── brc000d.png
+│   ├── index.html
+│   ├── script.js
+│   └── styles.css
+├── milestones/
+│   ├── Milestone_1-4_AOA.pdf
+│   └── task_log.md
 ├── results/
 │   ├── results.csv
-│   ├── summary.csv
-|   └── figures/
-│
-├── docs/
-│   ├── task_log.md
-│   ├── index.html     
-│   └── images/
-│
-│
+│   └── summary.csv
+├── tests/
+│   ├── test_astar.py
+│   ├── test_bfs.py
+│   ├── test_dataset_loader.py
+│   ├── test_dfs.py
+│   └── test_evaluation.py
+├── astar.py
+├── bfs.py
+├── dataset_loader.py
+├── dfs.py
+├── evaluation.py
 ├── .gitignore
 └── README.md
 ```
-
-The structure will be updated as additional files are implemented. Member assignments and contributions are recorded separately in `docs/task_log.md`.
 
 ## Setup and Running
 
@@ -174,6 +197,11 @@ The structure will be updated as additional files are implemented. Member assign
 
 - Python 3
 - Git
+- A web browser (optional, for viewing the project website)
+
+The search algorithms, dataset loader, evaluation script, and unit tests use only Python standard-library modules. No third-party Python packages are required.
+
+Run the following commands from the repository root. If your system uses `python3` instead of `python`, substitute it in the commands below.
 
 ### 1. Clone the Repository
 
@@ -182,171 +210,134 @@ git clone https://github.com/324B21lk/cmsc170-ai-project.git
 cd cmsc170-ai-project
 ```
 
-### 2. Create a Virtual Environment
+### 2. Verify Python
 
 ```bash
-python -m venv venv
+python --version
 ```
 
-**Windows:**
+A virtual environment is optional because there are no external Python dependencies.
 
-```bash
-venv\Scripts\activate
-```
-
-**macOS/Linux:**
-
-```bash
-source venv/bin/activate
-```
-
-### 3. Run the Dataset Loader
+### 3. Load and Inspect the Dataset
 
 ```bash
 python dataset_loader.py
 ```
 
-The program loads the map and scenario files and displays the dataset information.
+The loader displays the three maps, their dimensions, terrain counts, valid and selected scenario counts, and a preview of the selected scenarios. The expected total is 330 selected scenarios.
 
-After multiple-map support is implemented, it should display the number of maps, dimensions, passable cells, blocked cells, and valid scenarios for each map.
-
-No additional packages are currently required for the dataset loader.
-
-### 4. Run the Search Algorithms
-
-Execution commands for BFS, DFS, and A\* will be added once the algorithms and experiment runner are integrated.
-
-## Integration and Handoffs
-
-The group will follow this workflow:
-
-1. **Dataset Preparation:** Prepare the maps and validated starting and goal positions.
-2. **Algorithm Implementation:** Use the same grid representation, coordinate format, and movement rules.
-3. **Integration:** Connect the algorithms with the dataset loader and experiment runner.
-4. **Evaluation:** Run all algorithms using the same scenarios and record their performance.
-
-All algorithms must follow a consistent input and output format.
-
-## Collaboration Guidelines
-
-The group will use GitHub for version control and collaboration.
-
-### Branching
-
-- Keep `main` as the stable branch.
-- Create a separate branch for each feature, fix, or documentation update.
-- Do not commit directly to `main`.
-- Merge changes through pull requests.
-
-**Example:**
+### 4. Run the Individual Algorithms
 
 ```bash
-git checkout main
-git pull origin main
-git checkout -b feature/bfs-implementation
+python bfs.py
+python dfs.py
+python astar.py
 ```
 
-### Branch Naming
+BFS and DFS each demonstrate a search on the first selected scenario from `arena.map`. A* runs its standalone benchmark on all 330 selected scenarios and prints aggregate and per-map results. These scripts are useful for inspecting the individual implementations.
 
-Use the following format:
+### 5. Reproduce the Comparative Results
 
-```text
-<type>/<short-description>
+```bash
+python evaluation.py
 ```
 
-Examples:
+This is the main command for reproducing our experiments. It uses the scenario targets, seed, split, and number of trials defined in `evaluation.py` and creates or overwrites the following files:
 
-- `feature/bfs-implementation`
-- `feature/astar-implementation`
-- `fix/map-parser`
-- `test/search-algorithms`
-- `docs/update-readme`
+| Output | Description |
+| --- | --- |
+| [`results/results.csv`](results/results.csv) | Per-scenario results for each algorithm, including coordinates, split, success, path length, explored nodes, and mean execution time in seconds. |
+| [`results/summary.csv`](results/summary.csv) | Aggregated performance metrics for each algorithm, map, and split. |
 
-### Commit Messages
+With unchanged source code and dataset files, the selected scenarios, splits, success rates, path lengths, and explored-node counts should remain reproducible. Execution times can vary with hardware, Python version, and system workload. Running the evaluation overwrites the committed CSV files with newly measured timings.
 
-Follow the Conventional Commits format:
+### 6. View the Project Website
 
-```text
-<type>(<scope>): <short description>
+To view the project website locally, run:
+
+```bash
+python -m http.server 8000 --directory docs
 ```
 
-Examples:
-
-```text
-feat(dataset): add map loader
-feat(bfs): implement breadth-first search
-feat(dfs): implement depth-first search
-feat(astar): implement manhattan heuristic
-fix(dataset): correct coordinate validation
-test(bfs): add pathfinding test cases
-docs: update readme
-```
-
-### Pull Requests and Code Review
-
-- Submit changes through pull requests.
-- Describe the changes and how they were tested.
-- Request at least one teammate to review the changes.
-- Address review comments before merging.
-- Make sure relevant tests pass before merging into `main`.
-
-### Python Style and Code Rules
-
-- Follow PEP 8 conventions.
-- Use `snake_case` for functions and variables.
-- Use uppercase names for constants.
-- Use four-space indentation.
-- Write clear and simple comments.
-- Implement all required algorithms and evaluation metrics from scratch.
-- Use only permitted libraries:
-  - Python standard library.
-  - NumPy for basic arrays and linear algebra.
-  - Matplotlib for plots and figures.
-- Do not use Pandas, scikit-learn, TensorFlow, PyTorch, Keras, or other libraries that provide ready-made implementations of the required methods.
+Open `http://localhost:8000` in a web browser. The website presents our project overview, dataset, methods, experimental results, and conclusions. Its displayed results are recorded project figures, not a live benchmark; rerunning the Python evaluation does not automatically update the website.
 
 ## Testing
 
-The group will test the dataset loader, search algorithms, and evaluation metrics.
-
-### Dataset Tests
-
-- Verify that all selected maps and scenario files load correctly.
-- Check map dimensions and terrain classifications.
-- Validate starting and goal coordinates.
-- Reject invalid or blocked positions.
-- Check the total number of valid scenarios.
-
-### Algorithm Tests
-
-Each algorithm will be tested using:
-
-- A grid with a direct path.
-- A grid with obstacles.
-- A grid with no possible path.
-- A starting position equal to the goal.
-- Invalid starting or goal positions.
-- A grid with multiple possible paths.
-
-Successful paths must begin at the starting position, end at the goal, avoid blocked cells, and follow the movement rules.
-
-BFS and A\* should find shortest paths under the selected movement costs and heuristic assumptions. DFS is not expected to guarantee the shortest path.
-
-### Running the Test Suite
-
-Once the test files are available, run:
+Run the complete unit test suite:
 
 ```bash
-python -m unittest discover -s tests
+python -m unittest discover -s tests -v
 ```
 
-## Results
+The repository contains 60 unit tests covering the dataset loader, BFS, DFS, A*, and evaluation functions.
 
-Experimental results will be saved in the `results/` directory.
+The tests cover map and scenario parsing, input validation, obstacle avoidance, path reconstruction, unreachable goals, identical start and goal positions, scenario splitting, result validation, and metric aggregation.
 
-Comparison tables and graphs will show the performance of BFS, DFS, and A\* using the selected evaluation metrics.
+Expected outcome:
 
-Results and conclusions will be added after the experiments are completed.
+```text
+Ran 60 tests
+OK
+```
 
-## References
+Successful paths must begin at the start, end at the goal, stay within map boundaries, avoid blocked cells, and contain only valid horizontal or vertical moves.
 
-- Moving AI Lab. (n.d.). [2D Pathfinding Benchmarks](https://www.movingai.com/benchmarks/grids.html).
+## Experimental Results
+
+The following results are from the committed [`summary.csv`](results/summary.csv). Runtime is converted from seconds to milliseconds for readability.
+
+### Overall Results — 330 Scenarios per Algorithm
+
+| Algorithm | Success Rate | Average Path Length (moves) | Average Nodes Explored | Average Runtime (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| BFS | 100% | **137.282** | 10,225.348 | 29.166 |
+| DFS | 100% | 3,366.476 | 8,306.976 | 25.472 |
+| A* | 100% | **137.282** | **3,622.933** | **20.736** |
+
+### Test Set Results — 99 Scenarios per Algorithm
+
+| Algorithm | Success Rate | Average Path Length (moves) | Average Nodes Explored | Average Runtime (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| BFS | 100% | **132.626** | 9,317.343 | 26.571 |
+| DFS | 100% | 3,309.172 | 8,274.970 | 25.856 |
+| A* | 100% | **132.626** | **3,528.394** | **20.230** |
+
+### Key Findings
+
+- All three algorithms found valid paths in all 330 evaluated scenarios.
+- BFS and A* returned equal path lengths for every scenario, consistent with their shortest-path guarantees under our movement rules.
+- A* explored approximately 65% fewer nodes and recorded approximately 29% lower average runtime than BFS in the committed experiment.
+- DFS returned paths approximately 24.5 times longer than BFS and A* on average, despite recording a lower average runtime than BFS.
+- The test set shows the same overall performance pattern as the complete dataset.
+
+The detailed per-scenario measurements and per-map summaries are available in the [`results/`](results/) directory.
+
+## Conclusion and Limitations
+
+A* provided the strongest overall balance between path quality and computational efficiency in our experiments. It matched BFS in path length while exploring fewer cells and recording the lowest average runtime. BFS provided a reliable shortest-path baseline, while DFS demonstrated the trade-off between finding a valid route and finding a short route.
+
+These findings are specific to our selected maps, scenarios, implementations, and movement rules. We evaluated three static maps with four-directional unit-cost movement; the results do not establish performance for dynamic obstacles, weighted terrain, diagonal movement, or every possible map. Runtime measurements depend on the execution environment. Memory consumption was not measured.
+
+## Member Contributions and Documentation
+
+As a group, we completed the dataset preparation, search algorithm implementations, comparative evaluation, unit testing, project documentation, website, and presentation materials.
+
+Our individual contributions and milestone progress are documented separately:
+
+- [Task Log — Member Contributions](milestones/task_log.md)
+- [Milestone 1–4 Progress Reports](milestones/Milestone_1-4_AOA.pdf)
+
+## Collaboration Guidelines
+
+We use GitHub to organize our source code and track project changes. The project workflow covers dataset preparation, algorithm implementation, integration, testing, and evaluation.
+
+We track our contributions through Git commits, milestone reports, and our task log. Changes are pushed to the shared repository using descriptive commit messages.
+
+Example commit messages:
+
+- `feat(bfs): implement breadth-first search`
+- `fix(dataset): correct coordinate validation`
+- `test(search): add pathfinding test cases`
+- `docs: update project documentation`
+
+Use descriptive `snake_case` names, consistent indentation, and clear comments. Keep search algorithm and evaluation implementations independent of libraries that provide ready-made search methods.
